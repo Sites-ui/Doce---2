@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método do Doce Mineiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FDF6EC;--sand:#F0E0C0;--amber:#C8821A;--amber-d:#8B5610;
+  --brown:#3D1F0A;--red:#B83B1E;--green:#2E7D32;--green-l:#E8F5E9;
+  --white:#FFFDF8;--shadow:0 2px 16px rgba(61,31,10,.08);
+  --font-d:'Playfair Display',Georgia,serif;--font-b:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--cream);color:var(--brown);line-height:1.6;overflow-x:hidden}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--red);color:#fff;text-align:center;padding:10px 16px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.topbar span{opacity:.85;font-weight:400}
+
+/* ── BANDEIRINHAS ── */
+.flags{display:flex;justify-content:center;padding:10px 0 0;overflow:hidden;user-select:none}
+.flags i{display:inline-block;width:20px;height:28px;clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);margin:0 2px;opacity:.9}
+
+/* ── SOCIAL PROOF BAR ── */
+.sp-bar{background:var(--white);border-bottom:1px solid var(--sand);padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.sp-item{display:flex;align-items:center;gap:6px;font-size:13px;color:#5A3A18;font-weight:500}
+.sp-item .num{font-weight:700;color:var(--amber-d)}
+.stars{color:#F4A226;font-size:14px;letter-spacing:1px}
+
+/* ── WRAPPER ── */
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:36px 0 8px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+.hero h1{font-family:var(--font-d);font-size:clamp(28px,5.5vw,48px);line-height:1.18;color:var(--brown);margin-bottom:18px}
+.hero h1 em{font-style:italic;color:var(--amber)}
+.hero-sub{font-size:16px;color:#5A3A18;max-width:520px;margin:0 auto 28px;line-height:1.7}
+
+/* ── VSL PLACEHOLDER ── */
+.vsl-wrap{background:var(--brown);border-radius:16px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;margin-bottom:32px;position:relative;overflow:hidden;cursor:pointer}
+.vsl-wrap:hover .play-btn{transform:scale(1.08)}
+.vsl-bg{position:absolute;inset:0;background:linear-gradient(135deg,#3D1F0A 0%,#6B3A1A 50%,#3D1F0A 100%);opacity:.95}
+.play-btn{position:relative;z-index:1;width:64px;height:64px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .2s;border:2px solid rgba(255,255,255,.3)}
+.play-icon{width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:22px solid #fff;margin-left:4px}
+.vsl-label{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:1;color:rgba(255,255,255,.7);font-size:12px;white-space:nowrap}
+
+/* ── DIVIDER ── */
+hr.dashed{border:none;border-top:1.5px dashed #D9C4A0;margin:28px 0}
+
+/* ── PACOTES ── */
+.pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+@media(max-width:480px){.pkg-grid{grid-template-columns:1fr}}
+.pkg{background:var(--white);border:2px solid var(--sand);border-radius:18px;padding:22px 18px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s;position:relative}
+.pkg:hover{border-color:var(--amber);transform:translateY(-2px);box-shadow:var(--shadow)}
+.pkg.selected{border-color:var(--amber);box-shadow:0 0 0 3px rgba(200,130,26,.12)}
+.pkg-ribbon{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--amber);color:#fff;font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;white-space:nowrap;letter-spacing:.04em}
+.pkg-name{font-size:13px;font-weight:700;color:var(--amber-d);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.pkg-price{font-family:var(--font-d);font-size:34px;font-weight:900;color:var(--brown);line-height:1;margin-bottom:4px}
+.pkg-price-note{font-size:11px;color:#9A7A5A;margin-bottom:14px}
+.pkg-items{list-style:none;display:flex;flex-direction:column;gap:5px}
+.pkg-items li{font-size:12px;color:#5A3A18;display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.pkg-items li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ── CTA ── */
+.cta-wrap{text-align:center;margin-bottom:12px}
+.btn-cta{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:#fff;font-family:var(--font-b);font-size:17px;font-weight:700;padding:18px 32px;border-radius:50px;border:none;cursor:pointer;letter-spacing:.01em;transition:background .2s,transform .15s;width:100%;justify-content:center;max-width:480px}
+.btn-cta:hover{background:#1B5E20;transform:scale(1.02)}
+.btn-cta:active{transform:scale(.98)}
+.btn-cta .icon{font-size:20px}
+.cta-note{font-size:12px;color:#9A7A5A;margin-top:8px;text-align:center}
+
+/* ── GARANTIA INLINE ── */
+.guarantee-row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#5A3A18;margin:14px 0 24px;padding:12px 16px;background:var(--green-l);border-radius:12px;font-weight:500}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}
+.stat{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:16px 10px;text-align:center}
+.stat-num{font-family:var(--font-d);font-size:26px;font-weight:900;color:var(--amber-d);line-height:1}
+.stat-label{font-size:11px;color:#7A5530;margin-top:4px;line-height:1.4}
+
+/* ── SECTION TITLE ── */
+.section-title{font-family:var(--font-d);font-size:26px;text-align:center;color:var(--brown);margin-bottom:20px;line-height:1.25}
+.section-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);background:#FEF3E2;padding:4px 14px;border-radius:20px;margin-bottom:12px}
+
+/* ── BENEFÍCIOS ── */
+.benefits{margin:32px 0}
+.benefit-list{display:flex;flex-direction:column;gap:10px}
+.benefit{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:16px;display:flex;align-items:flex-start;gap:14px;box-shadow:var(--shadow)}
+.benefit-icon{font-size:26px;flex-shrink:0;margin-top:2px}
+.benefit-text strong{display:block;font-size:14px;font-weight:700;color:var(--brown);margin-bottom:3px}
+.benefit-text span{font-size:13px;color:#5A3A18;line-height:1.55}
+
+/* ── BONUS STACK ── */
+.bonus-stack{display:flex;flex-direction:column;gap:12px;margin:28px 0}
+.bs-label{text-align:center;margin-bottom:4px}
+.bs-card{background:var(--white);border:1.5px solid var(--sand);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.bs-num{font-size:11px;font-weight:700;color:var(--amber);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.bs-inner{display:flex;gap:14px;align-items:flex-start}
+.bs-img{flex-shrink:0;width:90px;height:110px;object-fit:cover;border-radius:10px;display:block}
+.bs-img-slot{flex-shrink:0;width:90px;height:110px;background:var(--sand);border-radius:10px;border:1.5px dashed #C8A06A;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9A7A5A;text-align:center;padding:4px}
+.bs-name{font-size:14px;font-weight:700;color:var(--brown);margin-bottom:5px}
+.bs-desc{font-size:12px;color:#5A3A18;line-height:1.6;margin-bottom:8px}
+.bs-pills{display:flex;flex-wrap:wrap;gap:5px}
+.bs-pills span{background:var(--sand);color:var(--amber-d);font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+
+/* ── DEPOIMENTOS ── */
+.depo-section{margin:32px 0}
+.depo-grid{display:flex;flex-direction:column;gap:12px}
+.depo-card{background:var(--white);border:1px solid var(--sand);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.depo-stars{color:#F4A226;font-size:14px;margin-bottom:8px}
+.depo-text{font-size:13px;color:#3D2A14;line-height:1.65;margin-bottom:12px}
+.depo-text strong{color:var(--brown)}
+.depo-author{display:flex;align-items:center;gap:10px}
+.depo-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-d));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.depo-name{font-size:13px;font-weight:600;color:var(--brown)}
+.depo-role{font-size:11px;color:#9A7A5A}
+.depo-verified{font-size:10px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:3px;margin-top:2px}
+
+/* ── COMO FUNCIONA ── */
+.steps{margin:28px 0;display:flex;flex-direction:column;gap:0}
+.step{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--sand)}
+.step:last-child{border-bottom:none}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--amber);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-title{font-size:14px;font-weight:700;color:var(--brown);margin-bottom:3px}
+.step-desc{font-size:13px;color:#5A3A18;line-height:1.5}
+
+/* ── GARANTIA ── */
+.guarantee{background:var(--white);border:1.5px solid var(--sand);border-radius:18px;padding:24px;text-align:center;margin:28px 0;box-shadow:var(--shadow)}
+.guarantee-icon{font-size:44px;margin-bottom:10px}
+.guarantee h3{font-family:var(--font-d);font-size:20px;margin-bottom:8px}
+.guarantee p{font-size:13px;color:#5A3A18;max-width:400px;margin:0 auto;line-height:1.65}
+
+/* ── FAQ ── */
+.faq{margin:28px 0}
+.faq-item{border-bottom:1px solid var(--sand);padding:14px 0}
+.faq-q{font-size:14px;font-weight:600;color:var(--brown);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;user-select:none}
+.faq-q .arrow{transition:transform .2s;flex-shrink:0;font-size:16px;color:var(--amber)}
+.faq-a{font-size:13px;color:#5A3A18;line-height:1.65;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .2s}
+.faq-item.open .faq-a{max-height:200px;padding-top:10px}
+.faq-item.open .arrow{transform:rotate(180deg)}
+
+/* ── URGÊNCIA FOOTER ── */
+.urgency{background:var(--brown);color:var(--sand);text-align:center;padding:22px 24px;margin-top:48px;font-size:13px;line-height:1.7}
+.urgency strong{color:#FFD07A;font-size:15px;display:block;margin-bottom:4px}
+
+/* ── MODAL PIX ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(30,10,0,.72);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:22px;padding:32px 24px;max-width:400px;width:100%;text-align:center;position:relative;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1}
+.modal h3{font-family:var(--font-d);font-size:22px;margin-bottom:6px;color:var(--brown)}
+.modal-sub{font-size:13px;color:#6A4820;margin-bottom:16px}
+.modal-amount{font-family:var(--font-d);font-size:38px;font-weight:900;color:var(--green);margin-bottom:18px}
+.qr-placeholder{width:160px;height:160px;margin:0 auto 14px;background:#F0EDE8;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9A7A5A;border:1.5px dashed #C8A06A;flex-direction:column;gap:6px}
+.qr-placeholder .qi{font-size:42px}
+.pix-key-wrap{background:#F5F0E8;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.pix-key{font-size:13px;color:var(--brown);font-weight:500;flex:1;text-align:left;word-break:break-all}
+.btn-copy{background:var(--amber);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.modal-note{font-size:11px;color:#9A7A5A;line-height:1.65}
+.modal-variant{font-size:10px;color:#C8A06A;margin-top:8px;font-family:monospace}
+.api-status{margin-top:10px;font-size:11px;padding:6px 10px;border-radius:8px;display:none}
+.api-status.show{display:block}
+.api-status.loading{background:#FFF3CD;color:#856404}
+.api-status.success{background:#D1E7DD;color:#0A3622}
+.api-status.error{background:#F8D7DA;color:#58151C}
+
+/* ── NOTIFICAÇÃO DE COMPRA ── */
+.notif{position:fixed;bottom:20px;left:16px;z-index:999;background:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 24px rgba(0,0,0,.14);max-width:280px;transform:translateY(120px);opacity:0;transition:transform .4s ease,opacity .4s ease;border-left:4px solid var(--green)}
+.notif.show{transform:translateY(0);opacity:1}
+.notif-icon{font-size:24px;flex-shrink:0}
+.notif-text{font-size:12px;color:var(--brown);line-height:1.45}
+.notif-text strong{font-weight:700;color:var(--green)}
+.notif-time{font-size:10px;color:#9A7A5A;margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">🎉 Festa Junina · <span>Oferta por tempo limitado</span></div>
+
+<!-- BANDEIRINHAS -->
+<div class="flags" id="flags" aria-hidden="true"></div>
+
+<!-- SOCIAL PROOF BAR -->
+<div class="sp-bar">
+  <div class="sp-item"><span class="num">2.397</span> pessoas já compraram</div>
+  <div class="sp-item"><span class="stars">★★★★★</span> <span class="num">4,9</span>/5</div>
+  <div class="sp-item">🔒 Acesso imediato</div>
+</div>
+
+<!-- NOTIFICAÇÃO DE COMPRA (gerada via JS) -->
+<div class="notif" id="notif">
+  <div class="notif-icon">🥜</div>
+  <div class="notif-text">
+    <strong id="notifName">Ana Lima</strong> de São Paulo acabou de comprar<br>
+    <span class="notif-time" id="notifTime">há 2 minutos</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="eyebrow">Método do Doce Mineiro</p>
+    <h1 id="heroHeadline">
+      Todo mundo vê uma Festa Junina…<br><em>algumas pessoas veem uma oportunidade.</em>
+    </h1>
+    <p class="hero-sub" id="heroSub">
+      Enquanto alguns vão para comer e gastar dinheiro, outros aproveitam essa mesma temporada para vender doces que as pessoas já procuram todos os anos — e transformar a festa em renda extra de verdade.
+    </p>
+  </section>
+
+  <!-- HERO IMAGE -->
+  <div style="border-radius:16px;overflow:hidden;margin-bottom:32px;box-shadow:0 4px 24px rgba(61,31,10,.12)">
+    <img src="Site.png" alt="Método do Doce Mineiro — Pix chegando" style="width:100%;display:block">
+  </div>
+
+  <hr class="dashed">
+
+  <!-- PACOTES -->
+  <div class="pkg-grid">
+    <div class="pkg" id="pkgBasico" onclick="selectPackage('basico')">
+      <p class="pkg-name">📦 Essencial</p>
+      <div class="pkg-price">R$ 9,90</div>
+      <div class="pkg-price-note">acesso imediato</div>
+      <ul class="pkg-items">
+        <li>E-book completo (receita + negócio)</li>
+        <li>Calculadora de precificação</li>
+        <li>Leitura em menos de 1 hora</li>
+      </ul>
+    </div>
+    <div class="pkg selected" id="pkgCompleto" onclick="selectPackage('completo')">
+      <span class="pkg-ribbon">✦ Mais escolhido</span>
+      <p class="pkg-name">🎁 Completo + Bônus</p>
+      <div class="pkg-price">R$ 27,90</div>
+      <div class="pkg-price-note">acesso imediato</div>
+      <ul class="pkg-items">
+        <li>E-book completo (receita + negócio)</li>
+        <li>🎁 Guia dos Primeiros 20 Clientes</li>
+        <li>🎁 Tabela de Preços Pronta</li>
+        <li>🎁 5 Receitas Juninas Extras</li>
+        <li>Calculadora de precificação</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-wrap">
+    <button class="btn-cta" onclick="irCheckout()">
+      <span class="icon">💚</span>
+      <span id="ctaText">Quero o Método Completo — R$ 27,90</span>
+    </button>
+    <p class="cta-note">🔒 Checkout seguro · Acesso imediato · Garantia de 7 dias</p>
+  </div>
+
+  <!-- GARANTIA ROW -->
+  <div class="guarantee-row">
+    🛡️ <strong>Garantia total de 7 dias.</strong> Não gostou? Devolvemos 100%. Sem perguntas.
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-num">2.397</div>
+      <div class="stat-label">pessoas compraram e estão tendo resultados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">★ 4,9</div>
+      <div class="stat-label">de 5 em avaliações verificadas</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">98%</div>
+      <div class="stat-label">indicariam para uma amiga</div>
+    </div>
+  </div>
+
+  <hr class="dashed">
+
+  <!-- BENEFÍCIOS -->
+  <section class="benefits">
+    <div style="text-align:center;margin-bottom:20px">
+      <span class="section-tag">O que você aprende</span>
+      <h2 class="section-title">Tudo que você precisa para vender nessa temporada</h2>
+    </div>
+    <div class="benefit-list">
+      <div class="benefit">
+        <span class="benefit-icon">🍬</span>
+        <div class="benefit-text">
+          <strong>A receita do autêntico pé de moleque mineiro</strong>
+          <span>Técnica de ponto certo, variações de textura e os erros que fazem o lote estragar — sem surpresas na hora de produzir.</span>
+        </div>
+      </div>
+      <div class="benefit">
+        <span class="benefit-icon">📦</span>
+        <div class="benefit-text">
+          <strong>Embalagem que gera desejo (e justifica preço maior)</strong>
+          <span>Fornecedores por estado (SP, GO, MG), 12 ideias de apresentação e o visual que faz parecer presente de quermesse.</span>
+        </div>
+      </div>
+      <div class="benefit">
+        <span class="benefit-icon">📊</span>
+        <div class="benefit-text">
+          <strong>Precificação com lucro de verdade</strong>
+          <span>Calculadora preenchível: você digita o custo dos ingredientes e já recebe o preço ideal por unidade, caixinha e atacado.</span>
+        </div>
+      </div>
+      <div class="benefit">
+        <span class="benefit-icon">🏪</span>
+        <div class="benefit-text">
+          <strong>Onde e como vender presencialmente</strong>
+          <span>Quermesses, escolas, igrejas, arraiás, condomínios e empresas — os canais onde o pé de moleque se vende sozinho nessa época.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dashed">
+
+  <!-- BONUS STACK -->
+  <section>
+    <div class="bs-label">
+      <span class="section-tag">Apenas no pacote completo</span>
+      <h2 class="section-title">3 Bônus incluídos gratuitamente</h2>
+    </div>
+    <div class="bonus-stack" id="orderBump">
+      <div class="bs-card">
+        <div class="bs-num">🎁 Bônus #1</div>
+        <div class="bs-inner">
+          <img src="Guia.png" alt="Guia dos Primeiros 20 Clientes" class="bs-img">
+          <div>
+            <div class="bs-name">Guia dos Primeiros 20 Clientes</div>
+            <div class="bs-desc">Você vai descobrir exatamente onde encontrar seus primeiros compradores sem precisar investir em anúncios.</div>
+            <div class="bs-pills">
+              <span>✓ Escolas</span><span>✓ Igrejas</span><span>✓ Arraiás</span>
+              <span>✓ Empresas</span><span>✓ Condomínios</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bs-card">
+        <div class="bs-num">🎁 Bônus #2</div>
+        <div class="bs-inner">
+          <img src="Tabela.png" alt="Tabela de Preços Pronta" class="bs-img">
+          <div>
+            <div class="bs-name">Tabela de Preços Pronta</div>
+            <div class="bs-desc">Pare de vender barato. Basta preencher o custo dos ingredientes e você saberá exatamente quanto cobrar.</div>
+            <div class="bs-pills">
+              <span>✓ Por unidade</span><span>✓ Por combo</span><span>✓ Encomendas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bs-card">
+        <div class="bs-num">🎁 Bônus #3</div>
+        <div class="bs-inner">
+          <img src="Receitas.png" alt="5 Receitas Juninas Extras" class="bs-img">
+          <div>
+            <div class="bs-name">5 Receitas Juninas Extras</div>
+            <div class="bs-desc">Aumente suas opções de venda e lucre mais em cada encomenda.</div>
+            <div class="bs-pills">
+              <span>✓ Paçoca</span><span>✓ Cocada</span><span>✓ Maçã do Amor</span>
+              <span>✓ Canjica</span><span>✓ Pé de Moça</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dashed">
+
+  <!-- DEPOIMENTOS -->
+  <section class="depo-section">
+    <div style="text-align:center;margin-bottom:20px">
+      <span class="section-tag">Quem já usou</span>
+      <h2 class="section-title">Mais de 2.397 pessoas já estão tendo resultados</h2>
+    </div>
+    <div class="depo-grid">
+      <div class="depo-card">
+        <div class="depo-stars">★★★★★</div>
+        <div class="depo-text">"Comecei com R$50 numa tarde de sábado. No fim da semana tinha <strong>R$600 de encomendas confirmadas</strong>. Não acreditei que fosse tão simples."</div>
+        <div class="depo-author">
+          <div class="depo-avatar">A</div>
+          <div>
+            <div class="depo-name">Ana Lima</div>
+            <div class="depo-role">São Paulo · SP</div>
+            <div class="depo-verified">✓ Compra verificada</div>
+          </div>
+        </div>
+      </div>
+      <div class="depo-card">
+        <div class="depo-stars">★★★★★</div>
+        <div class="depo-text">"Achei que ia ser complicado mas li em menos de uma hora e fiz a primeira fornada no mesmo dia. <strong>Já fechei 3 encomendas pelo arraiá da escola.</strong>"</div>
+        <div class="depo-author">
+          <div class="depo-avatar">M</div>
+          <div>
+            <div class="depo-name">Mariana Costa</div>
+            <div class="depo-role">Goiânia · GO</div>
+            <div class="depo-verified">✓ Compra verificada</div>
+          </div>
+        </div>
+      </div>
+      <div class="depo-card">
+        <div class="depo-stars">★★★★★</div>
+        <div class="depo-text">"A tabela de preços me abriu os olhos. Eu estava vendendo errado e <strong>perdendo dinheiro</strong> sem saber. Agora cobro o preço certo e o lucro dobrou."</div>
+        <div class="depo-author">
+          <div class="depo-avatar">R</div>
+          <div>
+            <div class="depo-name">Rafaela Mendes</div>
+            <div class="depo-role">Belo Horizonte · MG</div>
+            <div class="depo-verified">✓ Compra verificada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dashed">
+
+  <!-- COMO FUNCIONA -->
+  <section>
+    <div style="text-align:center;margin-bottom:20px">
+      <span class="section-tag">Simples assim</span>
+      <h2 class="section-title">Do clique à primeira venda em menos de 24h</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div><div class="step-title">Compra e acessa na hora</div><div class="step-desc">Pagou via Pix? O acesso cai no seu e-mail em segundos. Sem espera.</div></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div><div class="step-title">Lê em menos de 1 hora</div><div class="step-desc">O material é direto ao ponto. Sem enrolação, sem teoria — só o que você precisa para começar.</div></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div><div class="step-title">Faz a primeira fornada</div><div class="step-desc">Com R$50 de ingrediente você já tem produto para vender. Panela de casa resolve.</div></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div><div class="step-title">Aparece nos lugares certos</div><div class="step-desc">O Guia dos Primeiros 20 Clientes te mostra exatamente onde ir — sem gastar em anúncio.</div></div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div><div class="step-title">Recebe e fatura</div><div class="step-desc">Pedidos pelo WhatsApp, entrega local, Pix na conta. Tão simples quanto parece.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="dashed">
+
+  <!-- CTA FINAL -->
+  <div class="cta-wrap" style="padding:8px 0 8px">
+    <button class="btn-cta" onclick="irCheckout()">
+      <span class="icon">🥜</span>
+      <span id="ctaText2">Quero o Método Completo — R$ 27,90</span>
+    </button>
+    <p class="cta-note">🔒 Checkout seguro · Acesso imediato · Sem assinatura</p>
+  </div>
+
+  <!-- GARANTIA -->
+  <div class="guarantee">
+    <div class="guarantee-icon">🛡️</div>
+    <h3>7 dias de garantia total</h3>
+    <p>Se você ler o material e sentir que não vale o investimento, basta me mandar uma mensagem em até 7 dias e eu devolvo 100% do valor. Sem perguntas, sem burocracia.</p>
+  </div>
+
+  <!-- FAQ -->
+  <section class="faq">
+    <div style="text-align:center;margin-bottom:16px">
+      <span class="section-tag">Dúvidas frequentes</span>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Preciso ter experiência em confeitaria? <span class="arrow">▾</span></div>
+      <div class="faq-a">Não. O material foi feito para quem nunca fez pé de moleque antes. A receita é passo a passo, com o ponto certo explicado de forma simples.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Quanto preciso investir para começar? <span class="arrow">▾</span></div>
+      <div class="faq-a">Aproximadamente R$50 de ingredientes já é suficiente para a primeira fornada. Amendoim, rapadura e açúcar — você encontra em qualquer mercado.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">O acesso é imediato? <span class="arrow">▾</span></div>
+      <div class="faq-a">Sim. Após confirmar o Pix, o link de acesso cai no seu e-mail em segundos. Você pode começar a ler na mesma hora.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Funciona fora de São Paulo, Minas e Goiás? <span class="arrow">▾</span></div>
+      <div class="faq-a">Sim. A receita e a estratégia de venda funcionam em qualquer cidade do Brasil. Os estados focados são apenas exemplos de mercado — o método se aplica em todo lugar com festa junina.</div>
+    </div>
+  </section>
+
+</div><!-- /wrap -->
+
+<!-- URGÊNCIA FOOTER -->
+<div class="urgency">
+  <strong>⏳ Festa Junina é agora.</strong>
+  Quem comprar hoje ainda tem tempo de produzir, vender e lucrar antes do fim de junho.<br>
+  Quem deixar pra depois vai ter que esperar mais um ano.
+</div>
+
+
+
+
+<script>
+/* ═══════════════════════════════════════════
+   CONFIG — substitua as URLs pelos links reais do Cakto
+═══════════════════════════════════════════ */
+const CONFIG = {
+  CHECKOUT_BASICO:   'https://pay.cakto.com.br/SEU-LINK-BASICO',   // ← cole aqui
+  CHECKOUT_COMPLETO: 'https://pay.cakto.com.br/SEU-LINK-COMPLETO', // ← cole aqui
+};
+
+/* ── BANDEIRINHAS ── */
+const fc=['#E63946','#F4A226','#2A9D8F','#E9C46A','#C1121F','#8338EC','#3A86FF','#06D6A0'];
+const fe=document.getElementById('flags');
+for(let i=0;i<40;i++){const s=document.createElement('i');s.style.background=fc[i%fc.length];fe.appendChild(s);}
+
+/* ── SELEÇÃO DE PACOTE ── */
+let selectedPackage='completo';
+function selectPackage(pkg){
+  selectedPackage=pkg;
+  document.getElementById('pkgBasico').classList.toggle('selected',pkg==='basico');
+  document.getElementById('pkgCompleto').classList.toggle('selected',pkg==='completo');
+  document.getElementById('orderBump').style.display=pkg==='completo'?'flex':'none';
+  const label=pkg==='basico'?'Essencial — R$ 9,90':'Completo — R$ 27,90';
+  document.getElementById('ctaText').textContent='Quero o Método '+label;
+  document.getElementById('ctaText2').textContent='Quero o Método '+label;
+}
+
+/* ── CHECKOUT CAKTO ── */
+function irCheckout(){
+    var val = selectedPackage === 'basico' ? 9.90 : 27.90;
+    fbq('track', 'InitiateCheckout', {value: val, currency: 'BRL', content_name: 'Método do Doce Mineiro'});
+  const url=selectedPackage==='basico'?CONFIG.CHECKOUT_BASICO:CONFIG.CHECKOUT_COMPLETO;
+  window.location.href=url;
+}
+
+/* ── REMARKETING (contador silencioso) ── */
+function initRemarketing(){
+  try{const v=parseInt(localStorage.getItem('mpm_visits')||'0')+1;localStorage.setItem('mpm_visits',v);}catch(e){}
+}
+
+/* ── NOTIFICAÇÕES DE COMPRA ── */
+const notifData=[
+  {name:'Ana Lima',city:'São Paulo · SP',time:'há 2 minutos'},
+  {name:'Mariana Costa',city:'Goiânia · GO',time:'há 5 minutos'},
+  {name:'Fernanda Souza',city:'Belo Horizonte · MG',time:'há 8 minutos'},
+  {name:'Juliana Rocha',city:'Campinas · SP',time:'há 11 minutos'},
+  {name:'Carla Mendes',city:'Uberlândia · MG',time:'há 14 minutos'},
+  {name:'Patricia Alves',city:'Ribeirão Preto · SP',time:'há 17 minutos'},
+  {name:'Renata Silva',city:'Anápolis · GO',time:'há 20 minutos'},
+  {name:'Simone Lima',city:'Santos · SP',time:'há 23 minutos'},
+  {name:'Beatriz Nunes',city:'Contagem · MG',time:'há 26 minutos'},
+  {name:'Larissa Matos',city:'Jundiaí · SP',time:'há 29 minutos'},
+];
+let notifIdx=0;
+function showNotif(){
+  const el=document.getElementById('notif');
+  const d=notifData[notifIdx%notifData.length];
+  document.getElementById('notifName').textContent=d.name+' de '+d.city;
+  document.getElementById('notifTime').textContent=d.time;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),4500);
+  notifIdx++;
+}
+function startNotifs(){setTimeout(()=>{showNotif();setInterval(showNotif,9000);},3000);}
+
+/* ── FAQ ── */
+function toggleFaq(el){el.classList.toggle('open');}
+
+/* ── INIT ── */
+initRemarketing();
+startNotifs();
+</script>
+</body>
+</html>
+
